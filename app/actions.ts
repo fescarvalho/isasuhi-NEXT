@@ -5,27 +5,18 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { normalizePhone, isValidPhone } from "@/utils/phone";
 import { getCategoryOrder } from "@/utils/category-order";
+import { getConfiguredAdminCredentials, isAuthorizedAdmin } from "@/lib/admin-auth";
 
 // --- MIDDLEWARE/AUTH HELPER ---
 async function verifyAdmin() {
   const headersList = await headers();
   const authHeader = headersList.get("authorization");
 
-  const validUser = process.env.LOGIN;
-  const validPass = process.env.SENHA;
-
-  if (!validUser || !validPass) {
+  if (getConfiguredAdminCredentials().length === 0) {
     throw new Error("Credenciais do servidor não configuradas.");
   }
 
-  if (!authHeader) {
-    throw new Error("Não autorizado");
-  }
-
-  const authValue = authHeader.split(" ")[1];
-  const [user, pwd] = atob(authValue).split(":");
-
-  if (user !== validUser || pwd !== validPass) {
+  if (!isAuthorizedAdmin(authHeader)) {
     throw new Error("Não autorizado");
   }
 }

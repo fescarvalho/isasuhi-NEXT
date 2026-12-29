@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ProductCard } from "./product-card";
 import { PromoBanner } from "./promo-banner";
-import { Flame, Search, X } from "lucide-react";
+import { Flame, Search, X, ListFilter, ChevronRight } from "lucide-react";
 
 interface Product {
   id: string;
@@ -27,6 +27,8 @@ interface MenuInterfaceProps {
   isStoreOpen: boolean;
 }
 
+const HIGHLIGHTS_TAB_ID = "Destaques";
+
 function normalizeSearch(value: string) {
   return value
     .normalize("NFD")
@@ -40,21 +42,45 @@ function getCategoryDisplayName(name: string) {
 }
 
 export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
-  const [activeTab, setActiveTab] = useState<string>("Destaques");
+  const [activeTab, setActiveTab] = useState<string>(HIGHLIGHTS_TAB_ID);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState<boolean>(false);
 
-  const activeCategoryData = categories.find((cat) => cat.name === activeTab);
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const isProgrammaticScrollRef = useRef<boolean>(false);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const allProducts = useMemo(
-    () => categories.flatMap((cat) => cat.products),
+  const visibleCategories = useMemo(
+    () => categories.filter((cat) => cat.products.length > 0),
     [categories],
   );
 
-  const bannerProduct = allProducts.find((p) => p.isBanner === true);
+  const allProducts = useMemo(
+    () => visibleCategories.flatMap((cat) => cat.products),
+    [visibleCategories],
+  );
 
-  const highlights = allProducts
-    .filter((p) => p.isFeatured === true)
-    .slice(0, 6);
+  const bannerProduct = useMemo(
+    () => allProducts.find((p) => p.isBanner === true),
+    [allProducts],
+  );
+
+  const highlights = useMemo(
+    () => allProducts.filter((p) => p.isFeatured === true).slice(0, 6),
+    [allProducts],
+  );
+
+  const hasHighlightsSection = Boolean(bannerProduct || highlights.length > 0);
+
+  const sectionIds = useMemo(() => {
+    const ids: string[] = [];
+    if (hasHighlightsSection) ids.push(HIGHLIGHTS_TAB_ID);
+    for (const cat of visibleCategories) {
+      ids.push(cat.name);
+    }
+    return ids;
+  }, [hasHighlightsSection, visibleCategories]);
 
   const normalizedQuery = normalizeSearch(searchTerm);
 
@@ -67,58 +93,175 @@ export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
     });
   }, [allProducts, normalizedQuery]);
 
-  const handleSelectTab = (tabName: string) => {
+  // Trava scroll do fundo quando o modal de categorias está aberto
+  useEffect(() => {
+    if (!isCategoryMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isCategoryMenuOpen]);
+
+  // Auto-centraliza a aba ativa na barra horizontal
+  useEffect(() => {
+    if (normalizedQuery) return;
+    const tabEl = tabRefs.current[activeTab];
+    if (tabEl) {
+      tabEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }, [activeTab, normalizedQuery]);
+
+  // Scroll-Spy: atualiza a aba ativa conforme o cliente rola o cardápio
+  useEffect(() => {
+    if (normalizedQuery || sectionIds.length === 0) return;
+
+    const handleScroll = () => {
+      if (isProgrammaticScrollRef.current) return;
+
+      const scrollOffset = 120;
+      let currentId = sectionIds[0];
+
+      for (const id of sectionIds) {
+        const el = sectionRefs.current[id];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= scrollOffset) {
+          currentId = id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveTab((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [normalizedQuery, sectionIds]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
+  }, []);
+
+  const scrollToSection = (tabId: string) => {
+    const wasSearching = Boolean(normalizedQuery);
+    setIsCategoryMenuOpen(false);
     setSearchTerm("");
-    setActiveTab(tabName);
+    setActiveTab(tabId);
+
+    const performScroll = () => {
+      const target = sectionRefs.current[tabId];
+      if (!target) return;
+
+      isProgrammaticScrollRef.current = true;
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+
+      const stickyOffset = 78;
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - stickyOffset;
+
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: "smooth",
+      });
+
+      scrollTimerRef.current = setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 700);
+    };
+
+    if (wasSearching) {
+      requestAnimationFrame(() => requestAnimationFrame(performScroll));
+    } else {
+      performScroll();
+    }
   };
 
   return (
     <div>
-      {/* --- NAVEGAÇÃO COM UNDERLINE --- */}
-      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-gray-200/60 pt-2 pb-0 mb-5">
-        <div className="relative max-w-5xl mx-auto">
-          <div className="flex overflow-x-auto gap-1 px-4 pr-10 no-scrollbar md:justify-center justify-start items-end">
+      {/* --- BARRA HORIZONTAL STICKY + BOTÃO FIXO DE CATEGORIAS --- */}
+      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-gray-200/70 mb-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+        <div className="max-w-5xl mx-auto flex items-center">
+          {/* Botão fixo para abrir lista completa de categorias */}
+          <div className="pl-3 pr-2 py-2 border-r border-gray-200/80 shrink-0 bg-[#FAF8F5]/95 z-10">
             <button
               type="button"
-              onClick={() => handleSelectTab("Destaques")}
-              className={`relative flex items-center gap-1.5 px-4 py-3 whitespace-nowrap text-sm font-semibold transition-all duration-300 ${
-                !normalizedQuery && activeTab === "Destaques"
-                  ? "text-sushi-red"
-                  : "text-gray-400 hover:text-gray-700"
-              }`}
+              onClick={() => setIsCategoryMenuOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-gray-200 text-gray-800 hover:border-sushi-red hover:text-sushi-red text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+              aria-label="Abrir lista de todas as categorias"
             >
-              <Flame
-                size={16}
-                className={!normalizedQuery && activeTab === "Destaques" ? "text-orange-500" : ""}
-                fill={!normalizedQuery && activeTab === "Destaques" ? "currentColor" : "none"}
-              />
-              Destaques
-              {!normalizedQuery && activeTab === "Destaques" && (
-                <span className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-sushi-red rounded-full tab-underline" />
-              )}
+              <ListFilter size={15} className="text-sushi-red shrink-0" />
+              <span>Categorias</span>
             </button>
-
-            {categories.map((category) => (
-              <button
-                type="button"
-                key={category.id}
-                onClick={() => handleSelectTab(category.name)}
-                className={`relative px-4 py-3 whitespace-nowrap text-sm font-semibold transition-all duration-300 ${
-                  !normalizedQuery && activeTab === category.name
-                    ? "text-sushi-red"
-                    : "text-gray-400 hover:text-gray-700"
-                }`}
-              >
-                {getCategoryDisplayName(category.name)}
-                {!normalizedQuery && activeTab === category.name && (
-                  <span className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-sushi-red rounded-full tab-underline" />
-                )}
-              </button>
-            ))}
           </div>
 
-          {/* Indicador suave de rolagem horizontal no mobile */}
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#FAF8F5] to-transparent md:hidden" />
+          {/* Abas horizontais com auto-centralização */}
+          <div className="relative flex-1 min-w-0">
+            <div className="flex overflow-x-auto gap-1 px-2 pr-10 no-scrollbar items-end">
+              {hasHighlightsSection && (
+                <button
+                  ref={(el) => {
+                    tabRefs.current[HIGHLIGHTS_TAB_ID] = el;
+                  }}
+                  type="button"
+                  onClick={() => scrollToSection(HIGHLIGHTS_TAB_ID)}
+                  className={`relative flex items-center gap-1.5 px-3.5 py-3.5 whitespace-nowrap text-sm font-semibold transition-colors duration-200 cursor-pointer ${
+                    !normalizedQuery && activeTab === HIGHLIGHTS_TAB_ID
+                      ? "text-sushi-red"
+                      : "text-gray-400 hover:text-gray-700"
+                  }`}
+                >
+                  <Flame
+                    size={15}
+                    className={
+                      !normalizedQuery && activeTab === HIGHLIGHTS_TAB_ID
+                        ? "text-orange-500"
+                        : ""
+                    }
+                    fill={
+                      !normalizedQuery && activeTab === HIGHLIGHTS_TAB_ID
+                        ? "currentColor"
+                        : "none"
+                    }
+                  />
+                  Destaques
+                  {!normalizedQuery && activeTab === HIGHLIGHTS_TAB_ID && (
+                    <span className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-sushi-red rounded-full" />
+                  )}
+                </button>
+              )}
+
+              {visibleCategories.map((category) => (
+                <button
+                  ref={(el) => {
+                    tabRefs.current[category.name] = el;
+                  }}
+                  type="button"
+                  key={category.id}
+                  onClick={() => scrollToSection(category.name)}
+                  className={`relative px-3.5 py-3.5 whitespace-nowrap text-sm font-semibold transition-colors duration-200 cursor-pointer ${
+                    !normalizedQuery && activeTab === category.name
+                      ? "text-sushi-red"
+                      : "text-gray-400 hover:text-gray-700"
+                  }`}
+                >
+                  {getCategoryDisplayName(category.name)}
+                  {!normalizedQuery && activeTab === category.name && (
+                    <span className="absolute bottom-0 left-2 right-2 h-[2.5px] bg-sushi-red rounded-full" />
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* Degradê suave indicando continuação horizontal */}
+            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#FAF8F5] to-transparent" />
+          </div>
         </div>
       </div>
 
@@ -149,18 +292,18 @@ export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
         </div>
       </div>
 
-      <div className="px-4 pb-32 animate-fade-up max-w-5xl mx-auto min-h-[60vh]">
-        {/* --- RESULTADOS DA BUSCA --- */}
+      {/* --- CONTEÚDO DO CARDÁPIO --- */}
+      <div className="px-4 pb-32 max-w-5xl mx-auto min-h-[60vh]">
         {normalizedQuery ? (
           <div>
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between mb-5 gap-2">
               <h2 className="text-xl font-bold text-gray-800 font-display pl-3 border-l-[3px] border-sushi-red">
                 Resultados para &ldquo;{searchTerm.trim()}&rdquo; ({searchResults.length})
               </h2>
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="text-xs font-bold text-sushi-red hover:underline"
+                className="text-xs font-bold text-sushi-red hover:underline shrink-0"
               >
                 Limpar busca
               </button>
@@ -196,9 +339,15 @@ export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
             )}
           </div>
         ) : (
-          <>
-            {activeTab === "Destaques" && (
-              <div>
+          <div className="space-y-12">
+            {/* SEÇÃO 0: DESTAQUES */}
+            {hasHighlightsSection && (
+              <section
+                ref={(el) => {
+                  sectionRefs.current[HIGHLIGHTS_TAB_ID] = el;
+                }}
+                className="scroll-mt-24"
+              >
                 {bannerProduct && (
                   <PromoBanner
                     product={{
@@ -210,46 +359,56 @@ export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
                   />
                 )}
 
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center">
-                    <Flame className="text-white" size={18} />
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-800 font-display">
-                    Os Mais Pedidos
-                  </h2>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {highlights.length > 0 ? (
-                    highlights.map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={{
-                          ...product,
-                          price: Number(product.price),
-                          description: product.description || "",
-                        }}
-                        isStoreOpen={isStoreOpen}
-                      />
-                    ))
-                  ) : (
-                    <div className="col-span-full text-center py-10 bg-white rounded-xl border border-dashed border-gray-300">
-                      <p className="text-gray-400">
-                        Marque alguns produtos como Destaque no seu painel administrativo.
-                      </p>
+                {highlights.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-3 mb-5">
+                      <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center">
+                        <Flame className="text-white" size={18} />
+                      </div>
+                      <h2 className="text-2xl font-bold text-gray-800 font-display">
+                        Os Mais Pedidos
+                      </h2>
                     </div>
-                  )}
-                </div>
-              </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      {highlights.map((product) => (
+                        <ProductCard
+                          key={`highlight-${product.id}`}
+                          product={{
+                            ...product,
+                            price: Number(product.price),
+                            description: product.description || "",
+                          }}
+                          isStoreOpen={isStoreOpen}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
             )}
 
-            {activeTab !== "Destaques" && activeCategoryData && (
-              <div>
-                <h2 className="text-2xl font-bold text-gray-800 font-display mb-6 pl-3 border-l-[3px] border-sushi-red">
-                  {getCategoryDisplayName(activeCategoryData.name)}
-                </h2>
+            {/* SEÇÕES CONTÍNUAS POR CATEGORIA (NA ORDEM OFICIAL) */}
+            {visibleCategories.map((category) => (
+              <section
+                key={category.id}
+                ref={(el) => {
+                  sectionRefs.current[category.name] = el;
+                }}
+                className="scroll-mt-24"
+              >
+                <div className="flex items-baseline justify-between mb-5 pl-3 border-l-[3px] border-sushi-red">
+                  <h2 className="text-2xl font-bold text-gray-800 font-display">
+                    {getCategoryDisplayName(category.name)}
+                  </h2>
+                  <span className="text-xs font-semibold text-gray-400">
+                    {category.products.length}{" "}
+                    {category.products.length === 1 ? "item" : "itens"}
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {activeCategoryData.products.map((product) => (
+                  {category.products.map((product) => (
                     <ProductCard
                       key={product.id}
                       product={{
@@ -261,11 +420,96 @@ export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
                     />
                   ))}
                 </div>
-              </div>
-            )}
-          </>
+              </section>
+            ))}
+          </div>
         )}
       </div>
+
+      {/* --- MODAL / BOTTOM SHEET COM TODAS AS CATEGORIAS --- */}
+      {isCategoryMenuOpen && (
+        <div className="fixed inset-0 z-[998] flex items-end sm:items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setIsCategoryMenuOpen(false)}
+          />
+
+          <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[82dvh] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+              <div>
+                <h3 className="font-black text-lg text-gray-900 font-display">
+                  Categorias do Cardápio
+                </h3>
+                <p className="text-xs text-gray-400 font-medium">
+                  Toque para ir direto à seção
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCategoryMenuOpen(false)}
+                aria-label="Fechar categorias"
+                className="p-2 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-3 space-y-1.5 pb-[calc(16px+env(safe-area-inset-bottom))]">
+              {hasHighlightsSection && (
+                <button
+                  type="button"
+                  onClick={() => scrollToSection(HIGHLIGHTS_TAB_ID)}
+                  className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer ${
+                    activeTab === HIGHLIGHTS_TAB_ID
+                      ? "bg-red-50 text-sushi-red font-black ring-1 ring-sushi-red/20"
+                      : "hover:bg-gray-50 text-gray-800 font-bold"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 text-sm">
+                    <Flame size={16} className="text-orange-500 fill-orange-500" />
+                    Os Mais Pedidos (Destaques)
+                  </span>
+                  <ChevronRight size={16} className="opacity-50" />
+                </button>
+              )}
+
+              {visibleCategories.map((category, index) => {
+                const isActive = activeTab === category.name;
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => scrollToSection(category.name)}
+                    className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-red-50 text-sushi-red font-black ring-1 ring-sushi-red/20"
+                        : "hover:bg-gray-50 text-gray-800 font-bold"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 text-sm">
+                      <span
+                        className={`w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center ${
+                          isActive
+                            ? "bg-sushi-red text-white"
+                            : "bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        {index + 1}
+                      </span>
+                      {getCategoryDisplayName(category.name)}
+                    </span>
+
+                    <span className="flex items-center gap-2 text-xs text-gray-400 font-semibold">
+                      {category.products.length}
+                      <ChevronRight size={16} className="opacity-60" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
