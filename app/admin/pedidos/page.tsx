@@ -2,10 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { AdminNav } from "@/components/admin-nav";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { StatusDropdown } from "@/components/status-dropdown";
+import { ClearOrdersButton } from "@/components/clear-orders-button";
 import {
   Search,
   Package,
-  Trash2,
   Clock,
   User,
   MapPin,
@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { ptBR } from "date-fns/locale";
 import { formatInTimeZone } from "date-fns-tz";
-import { getStoreStatus, clearAllOrders } from "@/app/actions";
+import { getStoreStatus } from "@/app/actions";
 import { Prisma } from "@prisma/client";
+import { formatPhone, normalizePhone } from "@/utils/phone";
 
 export const dynamic = "force-dynamic";
 
@@ -43,10 +44,21 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
   const onde: any = {};
 
   if (nome) {
-    onde.customerName = {
-      contains: nome,
-      mode: "insensitive",
-    };
+    const digits = normalizePhone(nome);
+    onde.OR = [
+      {
+        customerName: {
+          contains: nome,
+          mode: "insensitive",
+        },
+      },
+      {
+        customerPhone: {
+          contains: digits || nome,
+          mode: "insensitive",
+        },
+      },
+    ];
   }
 
   // Lógica de Filtro por Período
@@ -81,19 +93,7 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
             Gestão de Pedidos
           </h2>
 
-          <form
-            action={async () => {
-              "use server";
-              await clearAllOrders();
-            }}
-          >
-            <button
-              type="submit"
-              className="flex items-center gap-2 bg-red-50 text-red-600 border-2 border-red-100 px-4 py-2 rounded-xl text-xs font-black hover:bg-red-600 hover:text-white transition-all uppercase tracking-widest shadow-sm"
-            >
-              <Trash2 size={14} /> Zerar Sistema
-            </button>
-          </form>
+          <ClearOrdersButton />
         </div>
 
         {/* --- FILTROS DE PERÍODO --- */}
@@ -111,7 +111,7 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
               <input
                 name="nome"
                 defaultValue={nome}
-                placeholder="Nome do cliente..."
+                placeholder="Nome ou telefone do cliente..."
                 className="w-full pl-12 pr-4 py-3 bg-gray-50 border-2 border-transparent focus:border-sushi-red rounded-2xl outline-none text-black font-bold transition-all"
               />
             </div>
@@ -264,7 +264,7 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
                           {pedido.address}
                         </p>
                         <p className="text-sm font-bold text-sushi-red uppercase tracking-widest">
-                          {pedido.customerPhone}
+                          {formatPhone(pedido.customerPhone) || pedido.customerPhone}
                         </p>
                       </div>
                     </div>

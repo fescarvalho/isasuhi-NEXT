@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin-nav";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { sortCategories } from "@/utils/category-order";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -22,7 +23,9 @@ export default async function ProductFormPage({ params }: Props) {
   // Busca dados (se não for novo)
   const rawProduct = !isNew ? await prisma.product.findUnique({ where: { id } }) : null;
 
-  const categories = await prisma.category.findMany({ orderBy: { order: "asc" } });
+  const categories = sortCategories(
+    await prisma.category.findMany({ orderBy: { order: "asc" } }),
+  );
 
   // Se tentou editar um ID que não existe, dá erro 404
   if (!isNew && !rawProduct) {

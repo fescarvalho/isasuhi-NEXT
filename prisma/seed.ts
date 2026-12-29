@@ -9,6 +9,7 @@ async function main() {
 
   console.log('🌱 Iniciando a população do banco de dados...')
 
+  // 1. Combos
   await prisma.category.create({
     data: {
       name: 'Combos',
@@ -41,11 +42,19 @@ async function main() {
     }
   })
 
-  // 2. Categoria: Hot Rolls
+  // 2. Edição especial do mês
   await prisma.category.create({
     data: {
-      name: 'Hot Rolls',
+      name: 'Edição especial do mês',
       order: 2,
+    }
+  })
+
+  // 3. Fritos
+  await prisma.category.create({
+    data: {
+      name: 'Fritos',
+      order: 3,
       products: {
         create: [
           {
@@ -64,14 +73,34 @@ async function main() {
     }
   })
 
-  // 3. Categoria: Temakis
+  // 4. Joy
+  await prisma.category.create({
+    data: {
+      name: 'Joy',
+      order: 4,
+      products: {
+        create: [
+          { name: 'Joy com Tartar de Salmão', description: '4 unidades', price: 19.90 },
+          { name: 'Joy com Geleia de Abacaxi com Pimenta', description: '4 unidades', price: 19.90 },
+          { name: 'Joy com Geleia de Amora', description: '4 unidades', price: 19.90 },
+          { name: 'Joy com Geleia de Manga com Maracujá', description: '4 unidades', price: 19.90 },
+          { name: 'Joy com Tartar de Salmão (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
+          { name: 'Joy com Geleia de Abacaxi c/ Pimenta (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
+          { name: 'Joy com Geleia de Amora (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
+          { name: 'Joy com Geleia de Manga c/ Maracujá (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
+        ]
+      }
+    }
+  })
+
+  // 5. Temakis
   await prisma.category.create({
     data: {
       name: 'Temakis',
-      order: 3,
+      order: 5,
       products: {
         create: [
-          { name: 'Temaki Salmão', description: 'Unidade tradicional', price: 31.90,imageUrl: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?q=80&w=400&auto=format&fit=crop' },
+          { name: 'Temaki Salmão', description: 'Unidade tradicional', price: 31.90, imageUrl: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?q=80&w=400&auto=format&fit=crop' },
           { name: 'Temaki Salmão Hot', description: 'Unidade empanada e frita', price: 33.90 },
           { name: 'Temaki Camarão', description: 'Unidade com camarão', price: 32.90 },
           { name: 'Temaki Camarão Hot', description: 'Unidade de camarão empanado', price: 34.90 },
@@ -82,57 +111,45 @@ async function main() {
     }
   })
 
-  // 4. Categoria: Joys (Porções de 4 Unidades)
+  // 6. Big Hot
   await prisma.category.create({
     data: {
-      name: 'Joys Especiais (4 Unidades)',
-      order: 4,
-      products: {
-        create: [
-          { name: 'Joy com Tartar de Salmão', description: '4 unidades', price: 19.90 },
-          { name: 'Joy com Geleia de Abacaxi com Pimenta', description: '4 unidades', price: 19.90 },
-          { name: 'Joy com Geleia de Amora', description: '4 unidades', price: 19.90 },
-          { name: 'Joy com Geleia de Manga com Maracujá', description: '4 unidades', price: 19.90 },
-        ]
-      }
-    }
-  })
-
-   // 5. Categoria: Joys (Unitário)
-   await prisma.category.create({
-    data: {
-      name: 'Joys (Unidade)',
-      order: 5,
-      products: {
-        create: [
-          { name: 'Joy com Tartar de Salmão (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
-          { name: 'Joy com Geleia de Abacaxi c/ Pimenta (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
-          { name: 'Joy com Geleia de Amora (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
-          { name: 'Joy com Geleia de Manga c/ Maracujá (Unidade)', description: 'Apenas 1 unidade', price: 4.99 },
-        ]
-      }
-    }
-  })
-
-  // 6. Categoria: Uramakis e Hossomakis
-  await prisma.category.create({
-    data: {
-      name: 'Uramakis e Hossomakis',
+      name: 'Big Hot',
       order: 6,
+    }
+  })
+
+  // 7. Uramaki
+  await prisma.category.create({
+    data: {
+      name: 'Uramaki',
+      order: 7,
       products: {
         create: [
-          { name: 'Uramaki Salmão (4 unidades)', description: 'Arroz por fora, algas por dentro', price: 12.00,imageUrl: 'https://images.unsplash.com/photo-1674699991728-0b7d489b2a8a?q=80&w=687&auto=format&fit=crop' },
+          { name: 'Uramaki Salmão (4 unidades)', description: 'Arroz por fora, algas por dentro', price: 12.00, imageUrl: 'https://images.unsplash.com/photo-1674699991728-0b7d489b2a8a?q=80&w=687&auto=format&fit=crop' },
+        ]
+      }
+    }
+  })
+
+  // 8. Hossomaki
+  await prisma.category.create({
+    data: {
+      name: 'Hossomaki',
+      order: 8,
+      products: {
+        create: [
           { name: 'Hossomaki Salmão (4 unidades)', description: 'Alga por fora, arroz por dentro', price: 12.00 },
         ]
       }
     }
   })
 
-  // 7. Categoria: Sashimi
+  // 9. Sashimi
   await prisma.category.create({
     data: {
       name: 'Sashimi',
-      order: 7,
+      order: 9,
       products: {
         create: [
           { name: 'Sashimi de Salmão (Unidade)', description: 'Fatia fresca de salmão', price: 5.00 },
@@ -141,11 +158,11 @@ async function main() {
     }
   })
 
-  // 8. Categoria: Adicionais
+  // 10. Adicionais
   await prisma.category.create({
     data: {
       name: 'Adicionais',
-      order: 8,
+      order: 10,
       products: {
         create: [
           { name: 'Adicional de Cream Cheese', description: 'Porção extra', price: 1.00 },
@@ -155,6 +172,14 @@ async function main() {
           { name: 'Adicional de Tartar de Salmão', description: 'Porção extra', price: 1.00 },
         ]
       }
+    }
+  })
+
+  // 11. Sobremesas
+  await prisma.category.create({
+    data: {
+      name: 'Sobremesas',
+      order: 11,
     }
   })
 

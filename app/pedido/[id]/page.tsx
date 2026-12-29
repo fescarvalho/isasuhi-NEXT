@@ -28,9 +28,14 @@ export default async function OrderTrackingPage({ params }: Props) {
   }).format(order.total);
 
   // Lógica de Status
-  const isRealizado = order.status === "PEDIDO_REALIZADO";
+  const isCancelado = order.status === "CANCELADO";
+  const isEntregue = order.status === "ENTREGUE" || order.status === "CONCLUIDO";
   const isSaiuEntrega = order.status === "SAIU_PARA_ENTREGA";
-  const isEntregue = order.status === "ENTREGUE";
+  const isRealizado =
+    !isCancelado &&
+    !isEntregue &&
+    !isSaiuEntrega &&
+    (order.status === "PENDENTE" || order.status === "PEDIDO_REALIZADO");
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20 font-sans">
@@ -38,13 +43,17 @@ export default async function OrderTrackingPage({ params }: Props) {
 
       {/* CABEÇALHO GIGANTE */}
       <div
-        className={`transition-colors duration-500 ${isEntregue ? "bg-green-600" : "bg-sushi-red"} text-white p-12 text-center rounded-b-[50px] shadow-2xl`}
+        className={`transition-colors duration-500 ${isCancelado ? "bg-gray-800" : isEntregue ? "bg-green-600" : "bg-sushi-red"} text-white p-12 text-center rounded-b-[50px] shadow-2xl`}
       >
         <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6 backdrop-blur-sm">
           {isEntregue ? <CheckCircle2 size={48} /> : <ShoppingBag size={48} />}
         </div>
         <h1 className="text-4xl font-black uppercase italic tracking-tighter mb-2">
-          {isEntregue ? "Pedido Entregue!" : "Acompanhe seu Pedido"}
+          {isCancelado
+            ? "Pedido Cancelado"
+            : isEntregue
+              ? "Pedido Entregue!"
+              : "Acompanhe seu Pedido"}
         </h1>
         <p className="text-xl opacity-80 font-bold uppercase tracking-widest">
           ID: #{order.id.slice(-4).toUpperCase()}

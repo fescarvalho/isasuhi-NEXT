@@ -6,6 +6,7 @@ import { MenuInterface } from "@/components/menu-interface";
 import { Footer } from "@/components/footer";
 import { getStoreStatus } from "@/app/actions"; //
 import { Store } from "lucide-react";
+import { sortCategories } from "@/utils/category-order";
 
 export const dynamic = "force-dynamic"; //
 
@@ -14,7 +15,7 @@ async function getMenu() {
     include: { products: true },
     orderBy: { order: "asc" },
   });
-  return categories;
+  return sortCategories(categories);
 }
 
 export default async function Home() {

@@ -4,38 +4,43 @@ import { useCartStore } from "@/store/cart-store";
 import { ShoppingBag, ChevronRight } from "lucide-react";
 
 export function CartFloat() {
-  const { cart, total, toggleCart } = useCartStore();
+  const { cart, total, totalItems, openCart } = useCartStore();
 
   if (cart.length === 0) return null;
 
+  const itemsCount = totalItems();
+
   return (
-    /* Alterado: de bottom-6 para top-4, e removido o preenchimento lateral total para fixar à direita */
-    <div className="fixed top-4 right-4 z-50 pointer-events-none animate-fade-in">
+    <div className="fixed bottom-[calc(16px+env(safe-area-inset-bottom))] inset-x-4 md:inset-x-auto md:right-6 md:bottom-6 z-50 pointer-events-none animate-fade-in">
       <button
-        onClick={toggleCart}
-        /* Alterado: removido w-full e max-w-md para que o botão tenha um tamanho compacto apenas para o conteúdo */
-        className="group pointer-events-auto bg-sushi-darkRed text-white p-1.5 pr-3 rounded-full shadow-2xl flex items-center justify-between gap-3 hover:bg-black transition-all duration-300 active:scale-95 cursor-pointer ring-4 ring-white/20"
+        type="button"
+        data-cart-trigger
+        onClick={openCart}
+        className="w-full md:w-auto pointer-events-auto bg-sushi-red hover:bg-red-700 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center justify-between gap-4 transition-all duration-200 active:scale-[0.98] cursor-pointer ring-4 ring-white/80"
       >
-        {/* Alterado: p-3 para p-2 para diminuir o círculo interno */}
-        <div className="bg-white text-sushi-red p-2 rounded-full flex items-center gap-2 shadow-sm group-hover:scale-105 transition-transform">
-          <ShoppingBag size={18} strokeWidth={2.5} />
-          <span className="font-bold text-base">{cart.length}</span>
+        <div className="flex items-center gap-3">
+          <div className="bg-white text-sushi-red px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm">
+            <ShoppingBag size={18} strokeWidth={2.5} />
+            <span className="font-black text-sm">{itemsCount}</span>
+          </div>
+          <div className="text-left">
+            <span className="block text-sm font-black uppercase tracking-wider leading-tight">
+              Ver Sacola
+            </span>
+            <span className="block text-[11px] text-white/80 font-medium leading-tight">
+              {itemsCount === 1 ? "1 item selecionado" : `${itemsCount} itens selecionados`}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-col items-end mr-1">
-          <span className="text-[10px] text-gray-300 uppercase font-semibold tracking-wider leading-tight">
-            Ver sacola
-          </span>
-          <span className="font-bold text-sm font-display leading-none">
+        <div className="flex items-center gap-2 pl-2 border-l border-white/20">
+          <span className="font-black text-base font-display whitespace-nowrap">
             {new Intl.NumberFormat("pt-BR", {
               style: "currency",
               currency: "BRL",
             }).format(total())}
           </span>
-        </div>
-
-        <div className="bg-white/10 p-1.5 rounded-full group-hover:bg-white/20 group-hover:translate-x-1 transition-all">
-          <ChevronRight size={18} />
+          <ChevronRight size={20} strokeWidth={3} />
         </div>
       </button>
     </div>

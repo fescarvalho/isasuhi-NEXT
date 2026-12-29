@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { normalizePhone, isValidPhone } from "@/utils/phone";
+import { getCategoryOrder } from "@/utils/category-order";
 
 // --- MIDDLEWARE/AUTH HELPER ---
 async function verifyAdmin() {
@@ -58,6 +60,7 @@ export async function saveProduct(formData: FormData) {
         create: {
           id: categoryId,
           name: categoryName,
+          order: getCategoryOrder(categoryName),
         },
       },
     };
@@ -161,6 +164,12 @@ export async function createOrder(data: CreateOrderData) {
     throw new Error("LOJA_FECHADA");
   }
 
+  // --- PADRONIZAÇÃO E VALIDAÇÃO DO TELEFONE ---
+  const normalizedPhone = normalizePhone(data.customerPhone);
+  if (!isValidPhone(normalizedPhone)) {
+    throw new Error("TELEFONE_INVALIDO");
+  }
+
   // --- RECÁLCULO SEGURO DO PREÇO NO BACKEND ---
   let realTotal = 0;
   const secureCart = [];
@@ -193,9 +202,9 @@ export async function createOrder(data: CreateOrderData) {
 
   const order = await prisma.order.create({
     data: {
-      customerName: data.customerName,
-      customerPhone: data.customerPhone,
-      address: data.address,
+      customerName: data.customerName.trim(),
+      customerPhone: normalizedPhone,
+      address: data.address.trim(),
       paymentMethod: data.paymentMethod,
       changeFor: data.changeFor,
       total: realTotal, // Usa o total seguro calculado acima, com taxa

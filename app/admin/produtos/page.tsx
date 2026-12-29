@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { AdminProductsList } from "@/components/admin-products-list";
 import { AdminNav } from "@/components/admin-nav";
 import { getStoreStatus } from "@/app/actions";
+import { sortCategories } from "@/utils/category-order";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +21,11 @@ export default async function AdminProductsPage() {
   }));
 
   // 2. Busca as Categorias (NOVAS LINHAS)
-  const categories = await prisma.category.findMany({
-    orderBy: { order: "asc" }, // ou name: 'asc' se não tiver o campo order
-  });
+  const categories = sortCategories(
+    await prisma.category.findMany({
+      orderBy: { order: "asc" },
+    }),
+  );
 
   const isStoreOpen = await getStoreStatus();
 

@@ -7,6 +7,7 @@ import {
   TrendingUp,
   Store,
   Clock,
+  BarChart3,
 } from "lucide-react";
 import Link from "next/link";
 import { getStoreStatus } from "@/app/actions";
@@ -130,7 +131,7 @@ export default async function AdminDashboard() {
         </h2>
 
         {/* MENU RÁPIDO */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link href="/admin/pedidos" className="group">
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-sushi-red hover:shadow-md transition-all flex items-center gap-4">
               <div className="bg-red-50 p-4 rounded-full text-sushi-red group-hover:scale-110 transition-transform shrink-0">
@@ -158,6 +159,22 @@ export default async function AdminDashboard() {
                 </h3>
                 <p className="text-sm text-gray-500 leading-tight mt-1">
                   Adicionar ou editar pratos
+                </p>
+              </div>
+            </div>
+          </Link>
+
+          <Link href="/admin/analises" className="group">
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-sushi-red hover:shadow-md transition-all flex items-center gap-4">
+              <div className="bg-blue-50 p-4 rounded-full text-blue-600 group-hover:scale-110 transition-transform shrink-0">
+                <BarChart3 size={28} />
+              </div>
+              <div>
+                <h3 className="font-bold text-lg text-gray-800 group-hover:text-sushi-red transition-colors">
+                  Análises e Conferência
+                </h3>
+                <p className="text-sm text-gray-500 leading-tight mt-1">
+                  Clientes, caixa e mais vendidos
                 </p>
               </div>
             </div>

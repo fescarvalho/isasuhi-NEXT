@@ -18,6 +18,7 @@ interface PromoBannerProps {
 
 export function PromoBanner({ product, isStoreOpen }: PromoBannerProps) {
     const addToCart = useCartStore((state) => state.addToCart);
+    const openCart = useCartStore((state) => state.openCart);
 
     const handleAddToCart = () => {
         if (!isStoreOpen) {
@@ -40,10 +41,7 @@ export function PromoBanner({ product, isStoreOpen }: PromoBannerProps) {
             icon: <ShoppingBag className="text-green-600" size={18} />,
             action: {
                 label: "Ver Sacola",
-                onClick: () => {
-                    const cartTrigger = document.querySelector('[data-cart-trigger]') as HTMLElement;
-                    if (cartTrigger) cartTrigger.click();
-                },
+                onClick: () => openCart(),
             },
         });
     };

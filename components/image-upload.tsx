@@ -20,9 +20,11 @@ export function ImageUpload({ value, onChange, onRemove }: ImageUploadProps) {
           <button
             type="button"
             onClick={() => onRemove(value)}
-            className="bg-red-500 text-white p-1 rounded-full shadow-md hover:bg-red-600 transition-colors"
+            title="Remover foto"
+            aria-label="Remover foto do produto"
+            className="bg-red-600/95 text-white px-2.5 py-1.5 rounded-full shadow-md hover:bg-red-700 transition-colors flex items-center gap-1 text-xs font-bold"
           >
-            <X size={16} />
+            <X size={14} /> Remover
           </button>
         </div>
         <Image fill src={value} alt="Imagem do produto" className="object-cover" />
