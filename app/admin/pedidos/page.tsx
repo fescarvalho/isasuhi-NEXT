@@ -79,7 +79,7 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
   const pedidos = await prisma.order.findMany({
     where: onde,
     include: { items: true },
-    orderBy: { createdAt: "asc" },
+    orderBy: { createdAt: "desc" },
   });
 
   return (
