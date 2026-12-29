@@ -135,6 +135,70 @@ export async function getStoreStatus() {
   return settings ? settings.isOpen : true;
 }
 
+// --- BANNER PROMOCIONAL DO TOPO ---
+
+export interface BannerSettingsData {
+  bannerActive: boolean;
+  bannerImageUrl: string;
+  bannerBadge: string;
+  bannerTitle: string;
+  bannerSubtitle: string;
+}
+
+export async function getBannerSettings(): Promise<BannerSettingsData> {
+  const settings = await prisma.storeSettings.findUnique({
+    where: { id: "settings" },
+  });
+
+  return {
+    bannerActive: settings?.bannerActive ?? false,
+    bannerImageUrl: settings?.bannerImageUrl ?? "",
+    bannerBadge: settings?.bannerBadge ?? "",
+    bannerTitle: settings?.bannerTitle ?? "",
+    bannerSubtitle: settings?.bannerSubtitle ?? "",
+  };
+}
+
+export async function saveBannerSettings(data: BannerSettingsData) {
+  try {
+    await verifyAdmin();
+
+    const imageUrl = data.bannerImageUrl.trim() || null;
+    const isActive = Boolean(data.bannerActive && imageUrl);
+
+    await prisma.storeSettings.upsert({
+      where: { id: "settings" },
+      update: {
+        bannerActive: isActive,
+        bannerImageUrl: imageUrl,
+        bannerBadge: data.bannerBadge.trim() || null,
+        bannerTitle: data.bannerTitle.trim() || null,
+        bannerSubtitle: data.bannerSubtitle.trim() || null,
+      },
+      create: {
+        id: "settings",
+        isOpen: true,
+        bannerActive: isActive,
+        bannerImageUrl: imageUrl,
+        bannerBadge: data.bannerBadge.trim() || null,
+        bannerTitle: data.bannerTitle.trim() || null,
+        bannerSubtitle: data.bannerSubtitle.trim() || null,
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin");
+
+    return { success: true };
+  } catch (error: any) {
+    console.error("Erro ao salvar banner promocional:", error);
+    return {
+      success: false,
+      error: error?.message || "Não foi possível salvar o banner.",
+    };
+  }
+}
+
 // --- PEDIDOS ---
 
 interface CreateOrderData {

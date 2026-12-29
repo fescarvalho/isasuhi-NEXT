@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { Header } from "@/components/header";
+import { HeroPromoBanner } from "@/components/hero-promo-banner";
 import { CartFloat } from "@/components/cart-float";
 import { CartSidebar } from "@/components/cart-sidebar";
 import { MenuInterface } from "@/components/menu-interface";
 import { Footer } from "@/components/footer";
-import { getStoreStatus } from "@/app/actions"; //
+import { getStoreStatus, getBannerSettings } from "@/app/actions";
 import { Store } from "lucide-react";
 import { sortCategories } from "@/utils/category-order";
 
@@ -19,8 +20,11 @@ async function getMenu() {
 }
 
 export default async function Home() {
-  const isStoreOpen = await getStoreStatus(); //
-  const categories = await getMenu(); //
+  const [isStoreOpen, bannerSettings, categories] = await Promise.all([
+    getStoreStatus(),
+    getBannerSettings(),
+    getMenu(),
+  ]);
 
   return (
     <main className="min-h-screen relative">
@@ -37,6 +41,8 @@ export default async function Home() {
       )}
 
       <Header />
+
+      <HeroPromoBanner banner={bannerSettings} />
 
       <MenuInterface
         categories={JSON.parse(JSON.stringify(categories))}

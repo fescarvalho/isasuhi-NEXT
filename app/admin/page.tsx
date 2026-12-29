@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { AdminNav } from "@/components/admin-nav";
+import { AdminBannerManager } from "@/components/admin-banner-manager";
 import {
   DollarSign,
   ShoppingBag,
@@ -10,7 +11,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import Link from "next/link";
-import { getStoreStatus } from "@/app/actions";
+import { getStoreStatus, getBannerSettings } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,10 @@ export default async function AdminDashboard() {
   const { toZonedTime } = await import('date-fns-tz');
   const nowSp = toZonedTime(nowUtc, 'America/Sao_Paulo');
 
-  const isStoreOpen = await getStoreStatus();
+  const [isStoreOpen, bannerSettings] = await Promise.all([
+    getStoreStatus(),
+    getBannerSettings(),
+  ]);
 
   const year = nowSp.getFullYear();
   const month = String(nowSp.getMonth() + 1).padStart(2, '0');
@@ -180,6 +184,9 @@ export default async function AdminDashboard() {
             </div>
           </Link>
         </div>
+
+        {/* GESTÃO DO BANNER PROMOCIONAL DO TOPO */}
+        <AdminBannerManager initialBanner={bannerSettings} />
       </div>
     </div>
   );
