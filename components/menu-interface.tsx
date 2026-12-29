@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ProductCard } from "./product-card";
 import { PromoBanner } from "./promo-banner";
 import { Flame, Search, X, ListFilter, ChevronRight } from "lucide-react";
@@ -426,90 +427,93 @@ export function MenuInterface({ categories, isStoreOpen }: MenuInterfaceProps) {
         )}
       </div>
 
-      {/* --- MODAL / BOTTOM SHEET COM TODAS AS CATEGORIAS --- */}
-      {isCategoryMenuOpen && (
-        <div className="fixed inset-0 z-[998] flex items-end sm:items-center justify-center">
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-xs"
-            onClick={() => setIsCategoryMenuOpen(false)}
-          />
+      {/* --- MODAL / BOTTOM SHEET COM TODAS AS CATEGORIAS (VIA PORTAL NO BODY) --- */}
+      {isCategoryMenuOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center">
+            <div
+              className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+              onClick={() => setIsCategoryMenuOpen(false)}
+            />
 
-          <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[82dvh] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <div>
-                <h3 className="font-black text-lg text-gray-900 font-display">
-                  Categorias do Cardápio
-                </h3>
-                <p className="text-xs text-gray-400 font-medium">
-                  Toque para ir direto à seção
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCategoryMenuOpen(false)}
-                aria-label="Fechar categorias"
-                className="p-2 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto p-3 space-y-1.5 pb-[calc(16px+env(safe-area-inset-bottom))]">
-              {hasHighlightsSection && (
+            <div className="relative z-10 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[82dvh] flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                <div>
+                  <h3 className="font-black text-lg text-gray-900 font-display">
+                    Categorias do Cardápio
+                  </h3>
+                  <p className="text-xs text-gray-400 font-medium">
+                    Toque para ir direto à seção
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => scrollToSection(HIGHLIGHTS_TAB_ID)}
-                  className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer ${
-                    activeTab === HIGHLIGHTS_TAB_ID
-                      ? "bg-red-50 text-sushi-red font-black ring-1 ring-sushi-red/20"
-                      : "hover:bg-gray-50 text-gray-800 font-bold"
-                  }`}
+                  onClick={() => setIsCategoryMenuOpen(false)}
+                  aria-label="Fechar categorias"
+                  className="p-2 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer"
                 >
-                  <span className="flex items-center gap-2.5 text-sm">
-                    <Flame size={16} className="text-orange-500 fill-orange-500" />
-                    Os Mais Pedidos (Destaques)
-                  </span>
-                  <ChevronRight size={16} className="opacity-50" />
+                  <X size={22} />
                 </button>
-              )}
+              </div>
 
-              {visibleCategories.map((category, index) => {
-                const isActive = activeTab === category.name;
-                return (
+              <div className="overflow-y-auto p-3 space-y-1.5 pb-[calc(16px+env(safe-area-inset-bottom))]">
+                {hasHighlightsSection && (
                   <button
-                    key={category.id}
                     type="button"
-                    onClick={() => scrollToSection(category.name)}
+                    onClick={() => scrollToSection(HIGHLIGHTS_TAB_ID)}
                     className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer ${
-                      isActive
+                      activeTab === HIGHLIGHTS_TAB_ID
                         ? "bg-red-50 text-sushi-red font-black ring-1 ring-sushi-red/20"
                         : "hover:bg-gray-50 text-gray-800 font-bold"
                     }`}
                   >
-                    <span className="flex items-center gap-3 text-sm">
-                      <span
-                        className={`w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center ${
-                          isActive
-                            ? "bg-sushi-red text-white"
-                            : "bg-gray-100 text-gray-500"
-                        }`}
-                      >
-                        {index + 1}
-                      </span>
-                      {getCategoryDisplayName(category.name)}
+                    <span className="flex items-center gap-2.5 text-sm">
+                      <Flame size={16} className="text-orange-500 fill-orange-500" />
+                      Os Mais Pedidos (Destaques)
                     </span>
-
-                    <span className="flex items-center gap-2 text-xs text-gray-400 font-semibold">
-                      {category.products.length}
-                      <ChevronRight size={16} className="opacity-60" />
-                    </span>
+                    <ChevronRight size={16} className="opacity-50" />
                   </button>
-                );
-              })}
+                )}
+
+                {visibleCategories.map((category, index) => {
+                  const isActive = activeTab === category.name;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => scrollToSection(category.name)}
+                      className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-red-50 text-sushi-red font-black ring-1 ring-sushi-red/20"
+                          : "hover:bg-gray-50 text-gray-800 font-bold"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 text-sm">
+                        <span
+                          className={`w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center ${
+                            isActive
+                              ? "bg-sushi-red text-white"
+                              : "bg-gray-100 text-gray-500"
+                          }`}
+                        >
+                          {index + 1}
+                        </span>
+                        {getCategoryDisplayName(category.name)}
+                      </span>
+
+                      <span className="flex items-center gap-2 text-xs text-gray-400 font-semibold">
+                        {category.products.length}
+                        <ChevronRight size={16} className="opacity-60" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -170,7 +170,7 @@ nextjs-portal {
 }
 
 .animate-appear {
-  animation: fadeInUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: fadeInUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Underline animada para tabs */
