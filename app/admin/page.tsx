@@ -54,10 +54,10 @@ export default async function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden pb-10">
       <AdminNav isStoreOpen={isStoreOpen} />
 
-      <div className="p-6 max-w-5xl mx-auto">
+      <div className="px-4 sm:px-6 py-4 sm:py-6 max-w-5xl mx-auto">
         {/* CABEÇALHO COM STATUS */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
                 Vendas Hoje
               </p>
-              <h3 className="text-3xl font-bold text-sushi-black">
+              <h3 className="text-2xl sm:text-3xl font-bold text-sushi-black break-words">
                 {formatMoney(salesToday._sum.total)}
               </h3>
               <div className="text-sm text-gray-400 mt-2 flex items-center gap-1 font-medium">
@@ -110,7 +110,7 @@ export default async function AdminDashboard() {
               <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
                 Faturamento Mês
               </p>
-              <h3 className="text-3xl font-bold text-sushi-black">
+              <h3 className="text-2xl sm:text-3xl font-bold text-sushi-black break-words">
                 {formatMoney(salesMonth._sum.total)}
               </h3>
               <div className="text-sm text-gray-400 mt-2 flex items-center gap-1 font-medium">

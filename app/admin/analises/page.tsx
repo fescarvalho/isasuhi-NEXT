@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { AdminNav } from "@/components/admin-nav";
+import { AdminCustomersRanking } from "@/components/admin-customers-ranking";
 import { getStoreStatus } from "@/app/actions";
 import { computeOrderAnalytics } from "@/utils/analytics";
 import { formatInTimeZone, toZonedTime } from "date-fns-tz";
@@ -13,9 +14,7 @@ import {
   Users,
   Receipt,
   CreditCard,
-  Award,
   Package,
-  ExternalLink,
   CheckCircle2,
   Clock,
 } from "lucide-react";
@@ -84,6 +83,28 @@ export default async function AdminAnalisesPage({ searchParams }: PageProps) {
   const { summary, paymentBreakdown, topProducts, topCustomers } = analytics;
   const maxProductQty = topProducts[0]?.quantity || 1;
 
+  const serializableCustomers = topCustomers.map((customer) => ({
+    key: customer.key,
+    name: customer.name,
+    phone: customer.phone,
+    formattedPhone: customer.formattedPhone,
+    orderCount: customer.orderCount,
+    totalSpent: customer.totalSpent,
+    averageTicket: customer.averageTicket,
+    lastOrderFormattedDesktop: formatInTimeZone(
+      customer.lastOrderAt,
+      "America/Sao_Paulo",
+      "dd/MM/yyyy 'às' HH:mm",
+      { locale: ptBR },
+    ),
+    lastOrderFormattedMobile: formatInTimeZone(
+      customer.lastOrderAt,
+      "America/Sao_Paulo",
+      "dd/MM/yy",
+      { locale: ptBR },
+    ),
+  }));
+
   const buildPresetHref = (start?: string, end?: string) => {
     const params = new URLSearchParams();
     if (start) params.set("dataInicio", start);
@@ -94,27 +115,27 @@ export default async function AdminAnalisesPage({ searchParams }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-16">
+    <div className="min-h-screen bg-gray-50 pb-16 overflow-x-hidden">
       <AdminNav isStoreOpen={isStoreOpen} />
 
-      <div className="p-6 max-w-6xl mx-auto space-y-8">
+      <div className="px-4 sm:px-6 py-4 sm:py-6 max-w-6xl mx-auto space-y-6 sm:space-y-8">
         {/* CABEÇALHO */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tighter italic flex items-center gap-3">
-              <BarChart3 className="text-sushi-red" size={30} />
-              Análises e Conferência
+          <div className="min-w-0">
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-800 uppercase tracking-tighter italic flex items-center gap-2.5">
+              <BarChart3 className="text-sushi-red shrink-0" size={26} />
+              <span>Análises e Conferência</span>
             </h2>
-            <p className="text-sm text-gray-500 font-medium mt-1">
+            <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
               Acompanhe faturamento, fechamento por pagamento, produtos mais vendidos e compras por cliente
             </p>
           </div>
 
           {/* ATALHOS DE PERÍODO */}
-          <div className="flex flex-wrap gap-2">
+          <div className="w-full md:w-auto grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
             <Link
               href={buildPresetHref(todayStr, todayStr)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
+              className={`text-center px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                 dataInicio === todayStr && dataFim === todayStr
                   ? "bg-sushi-red text-white border-sushi-red shadow-sm"
                   : "bg-white text-gray-600 border-gray-200 hover:border-sushi-red"
@@ -124,7 +145,7 @@ export default async function AdminAnalisesPage({ searchParams }: PageProps) {
             </Link>
             <Link
               href={buildPresetHref(sevenDaysAgoStr, todayStr)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
+              className={`text-center px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                 dataInicio === sevenDaysAgoStr && dataFim === todayStr
                   ? "bg-sushi-red text-white border-sushi-red shadow-sm"
                   : "bg-white text-gray-600 border-gray-200 hover:border-sushi-red"
@@ -134,7 +155,7 @@ export default async function AdminAnalisesPage({ searchParams }: PageProps) {
             </Link>
             <Link
               href={buildPresetHref(firstDayOfMonthStr, todayStr)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
+              className={`text-center px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                 dataInicio === firstDayOfMonthStr && dataFim === todayStr
                   ? "bg-sushi-red text-white border-sushi-red shadow-sm"
                   : "bg-white text-gray-600 border-gray-200 hover:border-sushi-red"
@@ -144,7 +165,7 @@ export default async function AdminAnalisesPage({ searchParams }: PageProps) {
             </Link>
             <Link
               href={buildPresetHref()}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
+              className={`text-center px-3.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                 !dataInicio && !dataFim
                   ? "bg-gray-900 text-white border-gray-900 shadow-sm"
                   : "bg-white text-gray-600 border-gray-200 hover:border-gray-900"
@@ -425,91 +446,7 @@ export default async function AdminAnalisesPage({ searchParams }: PageProps) {
         </div>
 
         {/* RANKING E CONFERÊNCIA DE CLIENTES */}
-        <section className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="text-lg font-black text-gray-800 uppercase tracking-tight flex items-center gap-2">
-                <Award className="text-sushi-red" size={20} />
-                Compras por Cliente
-              </h3>
-              <p className="text-xs text-gray-400 font-medium mt-0.5">
-                Ordenado pelo maior valor total comprado no período (agrupado por WhatsApp)
-              </p>
-            </div>
-            <span className="text-xs font-black text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full uppercase">
-              {topCustomers.length} {topCustomers.length === 1 ? "cliente" : "clientes"}
-            </span>
-          </div>
-
-          {topCustomers.length === 0 ? (
-            <div className="p-12 text-center text-gray-400 font-semibold text-sm">
-              Nenhum cliente encontrado neste período.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                    <th className="py-3.5 px-6">#</th>
-                    <th className="py-3.5 px-4">Cliente</th>
-                    <th className="py-3.5 px-4 text-center">Pedidos</th>
-                    <th className="py-3.5 px-4 text-right">Ticket Médio</th>
-                    <th className="py-3.5 px-4 text-right">Total Comprado</th>
-                    <th className="py-3.5 px-4 text-center">Último Pedido</th>
-                    <th className="py-3.5 px-6 text-right">Conferir</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 text-sm">
-                  {topCustomers.map((customer, index) => (
-                    <tr
-                      key={customer.key}
-                      className="hover:bg-gray-50/80 transition-colors"
-                    >
-                      <td className="py-4 px-6 font-black text-gray-400">
-                        {index + 1}º
-                      </td>
-                      <td className="py-4 px-4">
-                        <p className="font-black text-gray-900 uppercase">
-                          {customer.name}
-                        </p>
-                        <p className="text-xs font-bold text-gray-400">
-                          {customer.formattedPhone}
-                        </p>
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <span className="inline-flex items-center justify-center min-w-[2rem] px-2.5 py-1 rounded-lg bg-gray-100 font-black text-gray-800 text-xs">
-                          {customer.orderCount}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 text-right font-bold text-gray-500">
-                        {formatMoney(customer.averageTicket)}
-                      </td>
-                      <td className="py-4 px-4 text-right font-black text-sushi-red text-base">
-                        {formatMoney(customer.totalSpent)}
-                      </td>
-                      <td className="py-4 px-4 text-center text-xs font-bold text-gray-500">
-                        {formatInTimeZone(
-                          customer.lastOrderAt,
-                          "America/Sao_Paulo",
-                          "dd/MM/yyyy 'às' HH:mm",
-                          { locale: ptBR },
-                        )}
-                      </td>
-                      <td className="py-4 px-6 text-right">
-                        <Link
-                          href={`/admin/pedidos?nome=${encodeURIComponent(customer.phone || customer.name)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-gray-600 hover:text-sushi-red transition-colors"
-                        >
-                          Ver pedidos <ExternalLink size={13} />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        <AdminCustomersRanking customers={serializableCustomers} />
       </div>
     </div>
   );

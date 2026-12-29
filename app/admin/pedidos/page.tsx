@@ -83,17 +83,19 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden pb-12">
       <AdminNav isStoreOpen={isStoreOpen} />
       <AutoRefresh interval={15000} />
 
-      <div className="p-6 max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-black text-gray-800 uppercase tracking-tighter italic">
+      <div className="px-4 sm:px-6 py-4 sm:py-6 max-w-6xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 sm:mb-8">
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-800 uppercase tracking-tighter italic">
             Gestão de Pedidos
           </h2>
 
-          <ClearOrdersButton />
+          <div className="self-start sm:self-auto">
+            <ClearOrdersButton />
+          </div>
         </div>
 
         {/* --- FILTROS DE PERÍODO --- */}
@@ -189,31 +191,31 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
                 className="bg-white rounded-[32px] shadow-xl shadow-gray-200/50 border-2 border-gray-100 overflow-hidden flex flex-col text-black transition-all hover:border-gray-200"
               >
                 {/* CABEÇALHO DO PEDIDO */}
-                <div className="p-6 bg-gray-50/50 border-b border-gray-100 flex flex-col md:flex-row justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                <div className="p-4 sm:p-6 bg-gray-50/50 border-b border-gray-100 flex flex-col md:flex-row justify-between gap-4">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-black text-white bg-sushi-red px-3 py-1 rounded-full shadow-sm">
                         #{pedido.id.slice(-4).toUpperCase()}
                       </span>
                       <div className="flex items-center gap-1.5 text-gray-500 font-black text-xs bg-white border border-gray-200 px-3 py-1 rounded-full uppercase tracking-wider">
-                        <Clock size={14} className="text-sushi-red" />
+                        <Clock size={14} className="text-sushi-red shrink-0" />
                         {formatInTimeZone(new Date(pedido.createdAt), "America/Sao_Paulo", "HH:mm '•' dd/MM", {
                           locale: ptBR,
                         })}
                       </div>
                     </div>
-                    <h3 className="text-3xl font-black text-gray-900 uppercase tracking-tighter italic flex items-center gap-2 mt-2">
-                      <User size={24} className="text-gray-300" />
-                      {pedido.customerName}
+                    <h3 className="text-xl sm:text-3xl font-black text-gray-900 uppercase tracking-tighter italic flex items-center gap-2 mt-2 break-words">
+                      <User size={20} className="text-gray-300 shrink-0" />
+                      <span className="break-words min-w-0">{pedido.customerName}</span>
                     </h3>
                   </div>
 
-                  <div className="flex flex-col md:items-end justify-center gap-3">
-                    <div className="text-right">
+                  <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-gray-100">
+                    <div className="text-left md:text-right">
                       <span className="text-[10px] font-black text-gray-400 uppercase block tracking-widest">
                         Total do Pedido
                       </span>
-                      <span className="text-3xl font-black text-sushi-red tracking-tighter italic">
+                      <span className="text-2xl sm:text-3xl font-black text-sushi-red tracking-tighter italic">
                         R$ {pedido.total.toFixed(2)}
                       </span>
                     </div>
@@ -222,27 +224,27 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
                 </div>
 
                 {/* CONTEÚDO: ITENS + ENDEREÇO */}
-                <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
                   {/* COLUNA 1: PRODUTOS */}
-                  <div className="space-y-4">
+                  <div className="space-y-3 min-w-0">
                     <h4 className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2 ml-1">
-                      <Package size={16} className="text-sushi-red" /> Itens Selecionados
+                      <Package size={16} className="text-sushi-red shrink-0" /> Itens Selecionados
                     </h4>
                     <div className="bg-white border-2 border-gray-50 rounded-2xl divide-y divide-gray-50 shadow-sm">
                       {pedido.items.map((item: OrderItem) => (
                         <div
                           key={item.id}
-                          className="p-4 flex justify-between items-center"
+                          className="p-3.5 sm:p-4 flex justify-between items-center gap-3"
                         >
-                          <div className="flex items-center gap-4">
-                            <span className="w-10 h-10 flex items-center justify-center bg-gray-900 text-white font-black rounded-xl text-sm">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-9 h-9 shrink-0 flex items-center justify-center bg-gray-900 text-white font-black rounded-xl text-xs sm:text-sm">
                               {item.quantity}x
                             </span>
-                            <span className="font-black text-gray-800 uppercase text-sm tracking-tight">
+                            <span className="font-black text-gray-800 uppercase text-xs sm:text-sm tracking-tight break-words min-w-0">
                               {item.name}
                             </span>
                           </div>
-                          <span className="font-bold text-gray-400 text-xs tracking-tighter">
+                          <span className="font-bold text-gray-400 text-xs tracking-tighter shrink-0">
                             {new Intl.NumberFormat("pt-BR", {
                               style: "currency",
                               currency: "BRL",
@@ -254,24 +256,24 @@ export default async function AdminPedidos({ searchParams }: PageProps) {
                   </div>
 
                   {/* COLUNA 2: ENDEREÇO E PAGAMENTO */}
-                  <div className="space-y-6">
+                  <div className="space-y-4 sm:space-y-6 min-w-0">
                     <div className="space-y-3">
                       <h4 className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2 ml-1">
-                        <MapPin size={16} className="text-sushi-red" /> Dados de Entrega
+                        <MapPin size={16} className="text-sushi-red shrink-0" /> Dados de Entrega
                       </h4>
-                      <div className="bg-gray-900 text-white p-5 rounded-2xl shadow-lg italic">
-                        <p className="font-black text-lg leading-tight uppercase mb-1 tracking-tight">
+                      <div className="bg-gray-900 text-white p-4 sm:p-5 rounded-2xl shadow-lg italic">
+                        <p className="font-black text-sm sm:text-lg leading-snug uppercase mb-1.5 tracking-tight break-words">
                           {pedido.address}
                         </p>
-                        <p className="text-sm font-bold text-sushi-red uppercase tracking-widest">
+                        <p className="text-xs sm:text-sm font-bold text-sushi-red uppercase tracking-widest">
                           {formatPhone(pedido.customerPhone) || pedido.customerPhone}
                         </p>
                       </div>
                     </div>
 
-                    <div className="bg-yellow-50 border border-yellow-100 p-4 rounded-2xl flex items-center justify-between">
-                      <div className="flex items-center gap-3 font-black uppercase text-xs text-yellow-800 tracking-widest">
-                        <Banknote size={20} />
+                    <div className="bg-yellow-50 border border-yellow-100 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 font-black uppercase text-xs text-yellow-800 tracking-widest">
+                        <Banknote size={18} className="shrink-0" />
                         Pagamento: {pedido.paymentMethod}
                       </div>
                       {pedido.changeFor && (

@@ -34,7 +34,7 @@ export default async function EditProductPage({ params }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-12">
+    <div className="min-h-screen bg-gray-50 pb-12 overflow-x-hidden">
       <AdminNav isStoreOpen={isStoreOpen} />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6">

@@ -30,14 +30,18 @@ export default async function AdminProductsPage() {
   const isStoreOpen = await getStoreStatus();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden pb-12">
       <AdminNav isStoreOpen={isStoreOpen} />
 
-      <div className="p-8 max-w-7xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
+      <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6 max-w-6xl mx-auto">
+        <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-800 font-display">Cardápio</h1>
-            <p className="text-gray-500">Gerencie seus produtos, preços e fotos.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 font-display">
+              Cardápio
+            </h1>
+            <p className="text-sm text-gray-500">
+              Gerencie seus produtos, preços e fotos.
+            </p>
           </div>
         </div>
 

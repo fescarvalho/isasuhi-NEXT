@@ -155,8 +155,69 @@ export function AdminProductsList({ products, categories }: AdminProductsListPro
         </Link>
       </div>
 
-      {/* --- FILTROS RÁPIDOS POR CATEGORIA --- */}
-      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      {/* --- FILTROS RÁPIDOS NO MOBILE (SEM SCROLL HORIZONTAL) --- */}
+      <div className="md:hidden space-y-2.5">
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedFilter("ALL")}
+            className={`px-2 py-2.5 rounded-xl text-xs font-bold border transition-all text-center ${
+              selectedFilter === "ALL"
+                ? "bg-gray-900 text-white border-gray-900 shadow-sm"
+                : "bg-white text-gray-600 border-gray-200"
+            }`}
+          >
+            Todos ({products.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedFilter("FEATURED")}
+            className={`flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+              selectedFilter === "FEATURED"
+                ? "bg-orange-500 text-white border-orange-500 shadow-sm"
+                : "bg-white text-orange-600 border-orange-200"
+            }`}
+          >
+            <Star size={12} className="fill-current shrink-0" />
+            <span>Destaq. ({featuredCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedFilter("BANNER")}
+            className={`flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+              selectedFilter === "BANNER"
+                ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                : "bg-white text-blue-600 border-blue-200"
+            }`}
+          >
+            <Flame size={12} className="fill-current shrink-0" />
+            <span>Banner ({bannerCount})</span>
+          </button>
+        </div>
+
+        <select
+          aria-label="Filtrar por categoria"
+          value={
+            selectedFilter === "ALL" ||
+            selectedFilter === "FEATURED" ||
+            selectedFilter === "BANNER"
+              ? ""
+              : selectedFilter
+          }
+          onChange={(e) => setSelectedFilter(e.target.value || "ALL")}
+          className="w-full px-3.5 py-3 rounded-xl bg-white border border-gray-200 text-sm font-bold text-gray-700 outline-none focus:border-sushi-red"
+        >
+          <option value="">Todas as categorias ({products.length})</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name} ({countsByCategory.get(cat.id) || 0})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* --- FILTROS RÁPIDOS NO DESKTOP (QUEBRA EM LINHAS, SEM SCROLL HORIZONTAL) --- */}
+      <div className="hidden md:flex md:flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setSelectedFilter("ALL")}
